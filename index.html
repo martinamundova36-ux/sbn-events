@@ -80,7 +80,7 @@
 </style>
 <style>
 #promGallery{margin-top:42px}
-.prom-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.prom-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
 .prom-grid button{padding:0;border:0;background:#191916;overflow:hidden}
 .prom-grid img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .prom-grid button:hover img{opacity:.88}
@@ -165,7 +165,7 @@ function promGallery(active){
  box.hidden=!active;
  if(!active){if(zoom.open)zoom.close();return}
  if(grid.children.length)return;
- const labels=['Slávnostne prestretá sála so zlatou výzdobou','Pohľad na stoly od pódia','Hostia počas programu','Slávnostný príhovor','Potlesk počas stužkovej','Tanec po programe'];
+ const labels=['Slávnostne prestretá sála so zlatou výzdobou','Pohľad na stoly od pódia','Hostia počas programu','Slávnostný príhovor','Potlesk počas stužkovej','Tanec po programe','Tanečný parket pri DJ pulte','DJ a tancujúci hostia na stužkovej'];
  let pos=0;
  function display(i){pos=(i+labels.length)%labels.length;const img=$('promImage');img.src=grid.children[pos].firstChild.src;img.alt=labels[pos];$('promCount').textContent=(pos+1)+' / '+labels.length}
  labels.forEach((label,i)=>{const b=document.createElement('button'),img=new Image();img.loading='lazy';img.src='sbn-stuzkova-'+(i+1)+'.webp';img.alt=label;b.append(img);b.onclick=()=>{display(i);zoom.showModal()};grid.append(b)});
