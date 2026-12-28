@@ -96,6 +96,46 @@
 #dialog.is-fullscreen .present-controls{flex:0 0 auto;padding-bottom:max(16px,env(safe-area-inset-bottom))}
 #dialog.is-fullscreen .presentation h2{max-width:min(100%,1000px)}
 @media(max-width:640px){#dialog.is-fullscreen .presentation{padding:60px 24px 24px}#dialog.is-fullscreen .present-controls{padding:10px 12px max(10px,env(safe-area-inset-bottom));gap:7px}#dialog.is-fullscreen .present-controls button{padding:7px 10px}}
+</style><style>
+#kontakt{padding:32px 0}
+#invite{position:relative;background:#211c15;color:white;overflow:hidden}
+#startQuote{display:block;width:100%;text-align:left;background:none;color:inherit;padding:0}
+.scenes img,.scenes:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s,transform 7s linear}
+.scenes img.live{opacity:1;transform:scale(1.09)}
+.scenes:after{content:"";opacity:1;background:linear-gradient(90deg,#0c0907eb,transparent 95%),linear-gradient(0deg,#140f0bd9,transparent 65%)}
+.pitch{display:grid;justify-items:start;gap:21px;position:relative;padding:clamp(48px,7vw,94px) 7% 84px;font-size:clamp(16px,2vw,19px)}
+.pitch strong{font:normal clamp(38px,6.6vw,88px)/1 Georgia,serif;letter-spacing:-.045em}
+.pitch .eyebrow{color:var(--gold-light)}
+.pitch .gold,#quote .gold{background:var(--gold-light)}
+.sceneNav{position:absolute;bottom:15px;right:5%;display:flex;align-items:center;gap:10px;font-size:13px}
+.sceneNav button,#quote button:not(.btn){background:transparent;color:inherit;min-width:42px;min-height:42px;font-size:16px}
+.sceneNav button{border:1px solid #fff8;border-radius:50%;font-size:21px;background:#12100c77}
+#kontakt .contact-items{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:12px}
+html:has(#quote[open]){overflow:hidden}
+#quote{background:#1c1a17;color:#fff;padding:0;border:none;width:min(560px,96vw);max-width:none;max-height:none;margin:auto}
+#quote::backdrop{background:#090806cc}
+#quote [hidden]{display:none}
+#inquiry{display:flex;flex-direction:column;height:min(800px,94dvh)}
+.qTop,.qBottom{display:flex;align-items:center;justify-content:space-between;padding:10px 5%;gap:8px}
+.qTop{color:var(--gold-light);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+#quote #qClose{font-size:30px}
+.qTrack{margin:0 6%;background:#494640}
+.qTrack div{height:3px;background:var(--gold-light);transition:width .3s}
+.qBody{flex:1;overflow:auto;padding:20px 6%;overscroll-behavior:contain}
+#question{font:normal clamp(28px,5vw,36px)/1.12 Georgia,serif;margin:0 0 20px;outline:none}
+#quote .choice{display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 14px;text-align:left;background:#ffffff09;border:1px solid #ffffff36;border-radius:9px;margin-bottom:7px}
+.choice:after{content:"";border:1px solid currentColor;width:16px;height:16px;border-radius:50%;flex:none;margin-left:8px}
+#quote .choice[aria-pressed=true]{color:var(--gold-light);border-color:currentColor;background:#dfbd7320}
+.choice[aria-pressed=true]:after{background:currentColor;box-shadow:inset 0 0 0 4px #27231d}
+#quote label{display:block;margin:15px 0 5px;font-size:14px}
+#quote input,#quote textarea,#resultText{display:block;width:100%;min-width:0;background:#ffffff09;color:white;color-scheme:dark;font-size:16px;border:1px solid #ffffff47;padding:12px;border-radius:9px;margin-top:5px}
+#resultText{white-space:pre-wrap;overflow-wrap:anywhere}
+#quote p,#quote small{color:#ddd5c7;font-size:14px}
+#quote #editQuote{text-decoration:underline;color:var(--gold-light)}
+.qBottom{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.qBottom .btn{flex:1;padding:15px 6px;font-size:12px;letter-spacing:.04em}
+#qNext:disabled{opacity:.5;cursor:default}
+@media(max-width:600px){#quote{width:100vw}#inquiry{height:100dvh}.pitch{padding:110px 6% 85px;gap:16px}.pitch strong{font-size:12vw}.pitch .btn{padding:15px 11px;font-size:12px;letter-spacing:.04em}#kontakt .contact-items{gap:0}}
 </style></head>
 <body>
 <header class="top"><div class="wrap nav">
@@ -115,7 +155,44 @@
 <section class="section package-detail" id="packageDetail" hidden><div class="wrap"><a class="back-link" href="#eventy">Všetky eventové balíky</a><div class="detail-layout"><div><div class="eyebrow">SBN – Prenájom priestorov &amp; Eventy · Eventový balík</div><h2 id="packageTitle"></h2><p id="packageDesc"></p><div class="capacity-note">Kapacita priestorov: 130 osôb na sedenie a až 300 osôb na státie. Usporiadanie a dostupnosť potvrdíme individuálne.</div><div class="detail-actions"><button class="btn gold" id="packageInquiry">Vyžiadať cenovú ponuku</button><button class="btn outline" id="packagePresentation">Spustiť prezentáciu</button></div></div><div class="detail-list"><h3>Čo spolu naplánujeme</h3><ul id="packageList"></ul><p class="capacity-note">Rozsah balíka a doplnkové služby budú súčasťou individuálnej ponuky.</p></div></div><div id="promGallery" hidden><div class="prom-grid" id="promGrid"></div><dialog class="overlay" id="promZoom" aria-label="Fotografie stužkovej"><img id="promImage" alt=""><div><button id="promPrev" aria-label="Predchádzajúca fotografia">←</button><span id="promCount" aria-live="polite"></span><button id="promNext" aria-label="Nasledujúca fotografia">→</button><button id="promClose" aria-label="Zavrieť fotografiu">✕</button></div></dialog></div></div></section><section class="section venue" id="priestory"><div class="wrap"><div class="heading"><div><div class="eyebrow">SBN Dance Club</div><h2>Priestor až pre 300 osôb.</h2><p style="color:var(--gold-light);font-weight:800;margin-top:12px">130 osôb na sedenie · až 300 osôb na státie</p></div><p>Príďte sa pozrieť na priestory a spoločne si dohodneme usporiadanie pre váš event.</p></div><div class="gallery"><div class="gallery-main" id="galleryCover" style="padding:0;min-height:0;background:#111;justify-content:center"><h3 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Atmosféra SBN</h3><video controls playsinline preload="metadata" poster="sbn-atmosfera-poster.jpg" width="1280" height="720" style="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;position:relative;z-index:1;background:#111" aria-label="Atmosféra SBN"><source src="sbn-atmosfera.mp4" type="video/mp4">Váš prehliadač nepodporuje prehrávanie videa.</video><p id="galleryText" hidden></p></div><div class="gallery-side"><div class="feature"><span>◇</span><div><b>Spoločenské priestory</b><p>Usporiadanie podľa charakteru podujatia.</p></div></div><div class="feature"><span>♫</span><div><b>Parket a hudba</b><p>Priestor na tanec a program.</p></div></div><div class="feature"><span>⌖</span><div><b>Bratislava – Ružinov</b><p>Tomášikova 34, Student House.</p></div></div></div></div><button id="venuePresentation" class="btn outline" style="margin-top:22px">Prezentácia priestorov</button></div></section>
 <section class="section" id="organizacia"><div class="wrap"><div class="heading"><div><div class="eyebrow">Ako to prebieha</div><h2>Od nápadu k eventu.</h2></div></div><div class="steps"><div class="step"><h3>Vaša predstava</h3><p>Povedzte nám, čo plánujete, pre koľko hostí a v akom termíne.</p></div><div class="step"><h3>Spoločný návrh</h3><p>Prejdeme možnosti priestorov, programu, usporiadania a služieb. Pripravíme individuálnu ponuku.</p></div><div class="step"><h3>Dohodnutý event</h3><p>Doladíme detaily, potvrdíme termín a dohodneme priebeh podujatia.</p></div></div></div></section>
 <section class="section" id="blogy" aria-labelledby="blogTitle"><div class="wrap"><div class="heading"><div><h2 id="blogTitle">Blogy</h2></div></div><p style="color:var(--muted)">Články pripravujeme.</p><div class="grid" id="blogArticles"></div></div></section>
-<section class="section contact" id="kontakt"><div class="wrap contact-grid"><div class="contact-copy"><div class="eyebrow">Kontakt</div><h2>Naplánujme<br>váš event.</h2><p>Ozvite sa nám s vašou predstavou. Termín, rozsah služieb a cenu Vám potvrdíme individuálne.</p><div class="contact-items"><a href="tel:+421949226931">+421 949 226 931<small>Kontakt pre eventy</small></a><a href="https://www.google.com/maps/search/?api=1&query=Dance+Club+SBN+Tom%C3%A1%C5%A1ikova+34+Bratislava" target="_blank" rel="noopener">Tomášikova 34, Bratislava<small>Otvoriť adresu v mape</small></a><a href="https://www.sbn.sk/" target="_blank" rel="noopener">www.sbn.sk<small>Tanečný klub a škola SBN</small></a></div></div><form class="form" id="inquiry"><h3 class="full">Nezáväzný dopyt</h3><label>Typ eventu<select id="type" required></select></label><label>Predpokladaný termín<input id="date" type="date"></label><label>Počet hostí<input id="guests" type="number" min="1" placeholder="napr. 50"></label><label>Meno alebo organizácia<input id="name" required autocomplete="name" placeholder="Vaše meno"></label><label class="full">Vaša predstava<textarea id="message" placeholder="Čo by ste si priali?"></textarea></label><p class="form-note full">Dopyt sa pripraví na skopírovanie alebo odoslanie cez SMS. Web ho sám neposiela ani neukladá.</p><button class="btn gold full" type="submit">Pripraviť dopyt</button><div class="full" id="resultArea" hidden><div class="form-result" id="resultText"></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" class="btn dark" id="copy">Skopírovať</button><a id="sms" class="btn outline" href="sms:+421949226931">Otvoriť SMS</a></div><p id="copyStatus" class="form-note" role="status"></p></div></form></div></section>
+<section class="section contact" id="kontakt"><div class="wrap">
+<div id="invite">
+<button id="startQuote" type="button" aria-haspopup="dialog">
+<span class="scenes" aria-hidden="true"><img src="sbn-hero-2.webp" alt="" loading="lazy"><img src="sbn-stuzkova-1.webp" alt="" loading="lazy"><img src="sbn-hero-1.webp" alt="" loading="lazy"></span>
+<span class="pitch"><span class="eyebrow">SBN Events · Bratislava</span>
+<strong>Naplánujme<br>váš event.</strong>
+<span>Vyberte typ podujatia a počet hostí.<br>Pripravíme vám ponuku na mieru.</span>
+<span class="btn gold">Získať cenovú ponuku &nbsp; →</span></span></button>
+<div class="sceneNav"><button type="button" aria-label="Predchádzajúca fotografia">‹</button><span>01 / 03</span><button type="button" aria-label="Ďalšia fotografia">›</button><button type="button" aria-label="Pozastaviť">Ⅱ</button></div></div>
+<div class="contact-items"><a href="tel:+421949226931">+421 949 226 931<small>Kontakt pre eventy</small></a><a href="https://www.google.com/maps/search/?api=1&query=Dance+Club+SBN+Tom%C3%A1%C5%A1ikova+34+Bratislava" target="_blank" rel="noopener">Tomášikova 34, Bratislava<small>Otvoriť adresu v mape</small></a><a href="https://www.sbn.sk/" target="_blank" rel="noopener">www.sbn.sk<small>Tanečný klub a škola SBN</small></a></div>
+</div>
+<dialog id="quote" aria-labelledby="question">
+<form id="inquiry">
+<div class="qTop"><button type="button" id="qBack">← Späť</button><span id="qCount"></span><button type="button" id="qClose" aria-label="Zavrieť">×</button></div>
+<div class="qTrack"><div></div></div>
+<div class="qBody">
+<h3 id="question" tabindex="-1"></h3>
+<div id="type" role="group" aria-labelledby="question"></div>
+<div hidden>
+<div id="guests" role="group" aria-labelledby="question"></div>
+<label>Presný počet hostí (voliteľné)<input type="number" id="exact" min="1" max="300" placeholder="napr. 50"></label>
+<small>Do 130 hostí na sedenie alebo 300 na státie.</small>
+<label>Predpokladaný termín (voliteľné)<input id="date" type="date"></label>
+</div>
+<div hidden>
+<label>Meno alebo organizácia<input id="name" required pattern=".*\S.*" autocomplete="name" maxlength="100"></label>
+<label>Telefón<input type="tel" id="qPhone" autocomplete="tel" required pattern="[+]?[0-9 ]{6,22}" maxlength="22" placeholder="+421 …"></label>
+<label>E-mail (voliteľné)<input type="email" id="qEmail" autocomplete="email" maxlength="150"></label>
+<label>Vaša predstava (voliteľné)<textarea id="message" rows="3" maxlength="600" placeholder="Čo by ste si priali?"></textarea></label>
+</div>
+<div hidden id="resultArea">
+<div id="resultText"></div>
+<button type="button" id="editQuote">Upraviť kontakt</button>
+<p>Údaje slúžia na vybavenie dopytu. Web ich neukladá ani neodosiela. SMS odošlete až v aplikácii Správy na číslo SBN Events +421 949 226 931.</p>
+<p id="copyStatus" role="status"></p></div>
+</div>
+<div class="qBottom"><button class="btn gold" type="submit" id="qNext">Pokračovať →</button><button type="button" class="btn" id="copy" hidden>Skopírovať</button><a id="sms" class="btn gold" hidden>Otvoriť SMS</a></div>
+</form></dialog></section>
 </main>
 <footer class="footer"><div class="wrap foot"><a href="#domov" class="brand"><img class="seal" src="sbn-logo.png" alt="SBN" width="60" height="60"><span class="brandtext">PRENÁJOM<small>PRIESTOROV &amp; EVENTY</small></span></a><span>© <span id="year"></span> SBN – Prenájom priestorov &amp; Eventy</span><a href="https://www.sbn.sk/" target="_blank" rel="noopener">Tanečná škola SBN</a><a href="#kontakt">Kontakt</a><a href="https://wa.me/?text=SBN%20%E2%80%93%20Pren%C3%A1jom%20priestorov%20%26%20Eventy%20%E2%80%93%20svadby%2C%20stu%C5%BEkov%C3%A9%2C%20oslavy%20a%20firemn%C3%A9%20podujatia.%20https%3A%2F%2Fmartinamundova36-ux.github.io%2Fsbn-events%2F%3Fshare%3D2" target="_blank" rel="noopener noreferrer">Zdieľať cez WhatsApp</a><button type="button" data-native-share hidden>Zdieľať web</button><a data-share-email href="mailto:?subject=SBN%20%E2%80%93%20Pren%C3%A1jom%20priestorov%20%26%20Eventy%20%E2%80%93%20eventov%C3%A9%20priestory&amp;body=SBN%20Events%0D%0A%0D%0ASvadby%2C%20stu%C5%BEkov%C3%A9%2C%20oslavy%20a%20firemn%C3%A9%20podujatia%20v%20Bratislave.%20Kapacita%3A%20130%20os%C3%B4b%20na%20sedenie%2C%20a%C5%BE%20300%20os%C3%B4b%20na%20st%C3%A1tie.%0D%0A%0D%0Ahttps%3A%2F%2Fmartinamundova36-ux.github.io%2Fsbn-events%2F">Zdieľať e-mailom</a></div></footer>
 <dialog class="overlay" id="dialog" aria-labelledby="slideTitle"><button class="close" id="close" aria-label="Zavrieť prezentáciu">×</button><div class="presentation" id="slide"><div id="slidePhoto"></div><div class="eyebrow" id="slideCategory">SBN – Prenájom priestorov &amp; Eventy</div><h2 id="slideTitle"></h2><p id="slideDesc"></p></div><div class="present-controls"><button id="prev" aria-label="Predchádzajúci slide">‹</button><span class="progress" id="progress"></span><button id="next" aria-label="Nasledujúci slide">›</button><button id="play">Prehrať</button><button id="presentMusic" type="button" aria-pressed="true" hidden>Vypnúť hudbu</button><audio id="promMusic" src="sbn-stuzkova-hudba.mp3" preload="none" loop></audio><button id="fullscreen">Celá obrazovka</button><button id="inquire" class="btn">Mám záujem</button></div></dialog>
@@ -159,7 +236,7 @@ heroGo(0);sizeHeroText();window.addEventListener("resize",sizeHeroText);heroRun(
 const filterOptions=[['all','Všetky'],['social','Súkromné a spoločenské'],['business','Firemné a vzdelávacie']];
 function renderEvents(group){$('events').replaceChildren();data.filter(d=>group==='all'||d.group===group).forEach(d=>{const el=document.createElement('article');el.className='event';el.innerHTML='<div class="event-top"><svg viewBox="0 0 48 48" aria-hidden="true">'+d.icon+'</svg></div><div class="event-body"><h3>'+d.title+'</h3><p>'+d.desc+'</p><div class="package-actions"><a href="#balik-'+d.id+'">Pozrieť balík</a><button type="button">Prezentácia</button></div></div>';const photo=d.id==='stuzkove'?'sbn-stuzkova-1.webp':photos.events[d.id]?.[0];if(photo){const top=el.querySelector('.event-top');top.style.backgroundImage='linear-gradient(#0003,#0006),url("'+photo+'")';top.classList.add('has-photo');if(d.id==='stuzkove'){top.style.backgroundImage='url("'+photo+'")';top.querySelector('svg').remove()}}el.querySelector('button').onclick=()=>openPresentation(d);$('events').append(el)});}
 filterOptions.forEach(([id,label],i)=>{const b=document.createElement('button');b.className='chip'+(i===0?' active':'');b.textContent=label;b.setAttribute('aria-pressed',i===0);b.onclick=()=>{[...$('filters').children].forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b)});renderEvents(id)};$('filters').append(b)});renderEvents('all');
-const select=$('type');const opt=document.createElement('option');opt.value='';opt.textContent='Vyberte typ';select.append(opt);data.forEach(d=>select.add(new Option(d.title,d.title)));select.add(new Option('Iné podujatie','Iné podujatie'));
+const select=$('type');
 const details={
 stuzkove:['Slávnostná sála a rozloženie stolov','Harmonogram slávnosti, program a priestor na tanec','Výzdoba, občerstvenie a ďalšie požiadavky podľa dohody'],
 svadby:['Svadobná hostina a usporiadanie pre hostí','Prvý tanec, hudobný a spoločenský program','Výzdoba, občerstvenie a koordinácia podľa dohody'],
@@ -183,7 +260,7 @@ function promGallery(active){
 }
 function packageRoute(){const id=decodeURIComponent(location.hash.slice(1));const detail=data.find(d=>'balik-'+d.id===id);const el=$('packageDetail');promGallery(detail?.id==='stuzkove');if(!detail){el.hidden=true;currentPackage=null;return}currentPackage=detail;el.hidden=false;$('packageTitle').textContent=detail.title;$('packageDesc').textContent=detail.desc+' Pripravíme s vami individuálny rozsah eventového balíka.';$('packageList').replaceChildren();details[detail.id].forEach(t=>{const li=document.createElement('li');li.textContent=t;$('packageList').append(li)});requestAnimationFrame(()=>el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}))}
 window.addEventListener('hashchange',packageRoute);packageRoute();
-$('packageInquiry').onclick=()=>{if(currentPackage)select.value=currentPackage.title;location.hash='kontakt'};
+
 $('packagePresentation').onclick=()=>{if(currentPackage)openPresentation(currentPackage)};
 if(photos.venue.length){const img=document.createElement('img');img.className='photo';img.src=photos.venue[0];img.alt='Priestory SBN';$('galleryCover').prepend(img);$('galleryCover').classList.add('has-photo');$('galleryText').textContent='Reálne zábery našich priestorov.'}
 let deck=overview,slideIndex=0,timer=null,playing=false,previousFocus=null;const dlg=$('dialog');
@@ -200,11 +277,97 @@ function exitPresentationFullscreen(){setPresentationFullscreen(false);if(presen
 fullscreenControl.setAttribute('aria-pressed','false');
 fullscreenControl.onclick=async()=>{if(dlg.classList.contains('is-fullscreen')){exitPresentationFullscreen();return}setPresentationFullscreen(true);if(!document.fullscreenElement&&document.documentElement.requestFullscreen&&document.fullscreenEnabled!==false){try{await document.documentElement.requestFullscreen();if(dlg.open&&dlg.classList.contains('is-fullscreen'))presentationNativeFullscreen=true;else if(document.fullscreenElement===document.documentElement)await document.exitFullscreen()}catch{/* CSS fullscreen remains active */}}};
 document.addEventListener('fullscreenchange',()=>{if(presentationNativeFullscreen&&!document.fullscreenElement){presentationNativeFullscreen=false;setPresentationFullscreen(false)}});
-$('inquire').onclick=()=>{if(data.some(d=>d.id===deck.id))select.value=deck.title;dlg.close();location.hash='kontakt';setTimeout(()=>select.focus(),100)};
+
 dlg.addEventListener('close',()=>{setPlay(false);promMusic.currentTime=0;musicToggle.hidden=true;exitPresentationFullscreen();previousFocus?.focus()});dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight')showSlide(slideIndex+1);if(e.key==='ArrowLeft')showSlide(slideIndex-1)});dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('menu').onclick=()=>{const open=$('nav').classList.toggle('open');$('menu').setAttribute('aria-expanded',open);$('menu').textContent=open?'×':'☰'};$('nav').querySelectorAll('a').forEach(a=>a.onclick=()=>{$('nav').classList.remove('open');$('menu').setAttribute('aria-expanded','false');$('menu').textContent='☰'});
 const now=new Date();$('year').textContent=now.getFullYear();const minDate=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');$('date').min=minDate;
-$('inquiry').onsubmit=e=>{e.preventDefault();const date=$('date').value;const formatted=date?date.split('-').reverse().join('.'):'Zatiaľ neurčený';const msg=['Dobrý deň, mám záujem o event v SBN.','Typ: '+select.value,'Termín: '+formatted,'Počet hostí: '+($('guests').value||'Zatiaľ neurčený'),'Meno/organizácia: '+$('name').value,'Predstava: '+($('message').value||'Dohodneme individuálne')].join('\n');$('resultText').textContent=msg;$('sms').href='sms:+421949226931?body='+encodeURIComponent(msg);$('resultArea').hidden=false;$('copyStatus').textContent='Dopyt je pripravený. Nebol odoslaný.'};
+(()=>{
+ const modal=$('quote'),form=$('inquiry'),heading=$('question'),next=$('qNext');
+ const panels=[...document.querySelectorAll('.qBody>div')];
+ const titles=['Aký typ akcie plánujete?','Koľko hostí očakávate?','Ako vás môžeme kontaktovať?','Skontrolujte svoj dopyt'];
+ const types=[...data.map(d=>d.title),'Vianočný večierok','Iné podujatie'];
+ const limits=[30,60,80,130,300];
+ const groups=['Do 30','31 – 60','61 – 80','81 – 130','131 – 300 (na státie)'];
+ let step=0,event='',group='',index=0;
+ const images=[...document.querySelectorAll('.scenes img')],controls=document.querySelectorAll('.sceneNav button');
+ function slide(delta){
+   index=(index+delta+images.length)%images.length;
+   images.forEach((img,i)=>img.classList.toggle('live',index===i));
+   document.querySelector('.sceneNav span').textContent='0'+(index+1)+' / 03';
+ }
+ let timer,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function play(active){
+   playing=active;clearInterval(timer);
+   controls[2].textContent=active?'Ⅱ':'▶';
+   controls[2].ariaLabel=active?'Pozastaviť':'Prehrať';
+   if(active&&!modal.open&&!document.hidden)timer=setInterval(()=>slide(1),6000);
+ }
+ slide(0);play(playing);
+ controls[0].onclick=()=>{play(false);slide(-1)};
+ controls[1].onclick=()=>{play(false);slide(1)};
+ controls[2].onclick=()=>play(!playing);
+ document.addEventListener('visibilitychange',()=>play(playing));
+ function mark(el,value){
+   for(const b of el.children)b.setAttribute('aria-pressed',String(b.textContent===value));
+   next.disabled=step===0?!event:step===1&&!group;
+ }
+ function choices(el,options){
+   for(const title of options){
+     const b=document.createElement('button');
+     b.type='button';b.className='choice';b.textContent=title;
+     b.onclick=()=>{
+       if(el===select)event=title;
+       else{group=title;$('exact').value=''}
+       mark(el,title);
+     };
+     el.append(b);
+   }
+ }
+ choices(select,types);choices($('guests'),groups);
+ $('exact').oninput=()=>{
+   group=groups[limits.findIndex(n=>$('exact').valueAsNumber>0&&$('exact').valueAsNumber<=n)]||'';
+   mark($('guests'),group);
+ };
+ $('qPhone').oninput=()=>{const p=$('qPhone');p.setCustomValidity(p.value.replace(/\D/g,'').length<6?'Zadajte telefónne číslo.':'')};
+ function review(){
+   const date=$('date').value;
+   const msg=['Dobrý deň, prosím o cenovú ponuku pre podujatie v SBN.',
+     'Typ: '+event,'Počet hostí: '+($('exact').value||group),
+     'Termín: '+(date?date.split('-').reverse().join('.'):'Zatiaľ neurčený'),
+     'Meno/organizácia: '+$('name').value.trim(),'Telefón: '+$('qPhone').value,
+     $('qEmail').value&&'E-mail: '+$('qEmail').value,
+     $('message').value.trim()&&'Predstava: '+$('message').value.trim()].filter(Boolean).join('\n');
+   $('resultText').textContent=msg;$('copyStatus').textContent='';
+   $('sms').href='sms:+421949226931'+(/iPhone|iPad|iPod/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(msg);
+ }
+ function show(i){
+   step=i;heading.textContent=titles[i];
+   $('qCount').textContent='Krok '+(i+1)+' zo 4';
+   document.querySelector('.qTrack div').style.width=(i+1)*25+'%';
+   panels.forEach((el,j)=>{
+     el.hidden=j!==i;
+     el.querySelectorAll('input,textarea').forEach(input=>input.disabled=j!==i);
+   });
+   $('qBack').style.visibility=i?'visible':'hidden';
+   next.hidden=i===3;$('sms').hidden=$('copy').hidden=i!==3;
+   next.textContent=i===2?'Skontrolovať dopyt →':'Pokračovať →';
+   mark(select,event);mark($('guests'),group);
+   if(i===3)review();
+   heading.parentElement.scrollTop=0;heading.focus({preventScroll:true});
+ }
+ function openQuote(title){
+   if(types.includes(title))event=title;
+   modal.showModal();play(playing);show(0);
+ }
+ $('startQuote').onclick=()=>openQuote();
+ $('packageInquiry').onclick=()=>openQuote(currentPackage?.title);
+ $('inquire').onclick=()=>{dlg.close();openQuote(deck.title)};
+ $('qBack').onclick=()=>show(step-1);
+ $('editQuote').onclick=()=>show(2);
+ $('qClose').onclick=()=>modal.close();
+ modal.onclose=()=>play(playing);
+ form.onsubmit=e=>{e.preventDefault();if(step<3&&!next.disabled)show(step+1)};
+})();
 $('copy').onclick=async()=>{const result=$('resultText').textContent;try{await navigator.clipboard.writeText(result);$('copyStatus').textContent='Dopyt bol skopírovaný.'}catch{const range=document.createRange();range.selectNodeContents($('resultText'));getSelection().removeAllRanges();getSelection().addRange(range);$('copyStatus').textContent='Text je označený. Skopírujte ho ručne.'}};
 if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('animate-in');obs.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.heading,.step').forEach(e=>obs.observe(e))}
 </script><script>
@@ -293,3 +456,4 @@ if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce
   });
 })();
 </script></body></html>
+
