@@ -134,7 +134,11 @@ html:has(#quote[open]){overflow:hidden}
 #quote #editQuote{text-decoration:underline;color:var(--gold-light)}
 .qBottom{padding-bottom:max(16px,env(safe-area-inset-bottom))}
 .qBottom .btn{flex:1;padding:15px 6px;font-size:12px;letter-spacing:.04em}
-#qNext:disabled{opacity:.5;cursor:default}
+#qNext:disabled,#quote #copy:disabled,#quote #sendQuoteEmail[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+#quote .qConsent{display:flex;align-items:flex-start;gap:12px;margin:18px 0 8px}
+#quote .qConsent input{appearance:auto;accent-color:var(--gold-light);width:20px;min-width:20px;height:20px;margin:2px 0 0;padding:0;flex:none;cursor:pointer}
+#quote .qConsent label{margin:0;color:#ddd5c7;line-height:1.55;cursor:pointer}
+#quote .qConsent a{color:var(--gold-light);text-decoration:underline;text-underline-offset:2px}
 @media(max-width:600px){#quote{width:100vw}#inquiry{height:100dvh}.pitch{padding:110px 6% 85px;gap:16px}.pitch strong{font-size:12vw}.pitch .btn{padding:15px 11px;font-size:12px;letter-spacing:.04em}#kontakt .contact-items{gap:0}}
 </style></head>
 <body>
@@ -188,7 +192,8 @@ html:has(#quote[open]){overflow:hidden}
 <div hidden id="resultArea">
 <div id="resultText"></div>
 <button type="button" id="editQuote">Upraviť kontakt</button>
-<p>Údaje slúžia na vybavenie dopytu. Web ich neukladá ani neodosiela. Po kliknutí na tlačidlo sa otvorí e-mail s vyplneným dopytom pre martinamundova36@gmail.com. Dopyt odošlite vo svojej e-mailovej aplikácii.</p>
+<p>Údaje slúžia na vybavenie dopytu. Po kliknutí na tlačidlo sa otvorí pripravený e-mail, ktorý odošlete vo svojej e-mailovej aplikácii.</p>
+<div class="qConsent"><input type="checkbox" id="qGdpr" required><label for="qGdpr">Potvrdzujem, že som sa oboznámil/a s <a href="https://www.sbn.sk/obchodne-podmienky" target="_blank" rel="noopener noreferrer">informáciami o spracúvaní osobných údajov (GDPR)</a>.</label></div>
 <p id="copyStatus" role="status"></p></div>
 </div>
 <div class="qBottom"><button class="btn gold" type="submit" id="qNext">Pokračovať →</button><button type="button" class="btn" id="copy" hidden>Skopírovať</button><a id="sendQuoteEmail" class="btn gold" hidden>Odoslať e-mailom</a></div>
@@ -329,6 +334,13 @@ const now=new Date();$('year').textContent=now.getFullYear();const minDate=now.g
    mark($('guests'),group);
  };
  $('qPhone').oninput=()=>{const p=$('qPhone');p.setCustomValidity(p.value.replace(/\D/g,'').length<6?'Zadajte telefónne číslo.':'')};
+ let quoteMailto='';
+ function updateConsent(){
+   const accepted=$('qGdpr').checked,link=$('sendQuoteEmail');
+   if(accepted)link.href=quoteMailto;else link.removeAttribute('href');
+   link.setAttribute('aria-disabled',String(!accepted));$('copy').disabled=!accepted;
+ }
+ $('qGdpr').onchange=updateConsent;
  function review(){
    const date=$('date').value;
    const msg=['Dobrý deň, prosím o cenovú ponuku pre podujatie v SBN.',
@@ -338,7 +350,8 @@ const now=new Date();$('year').textContent=now.getFullYear();const minDate=now.g
      $('qEmail').value&&'E-mail: '+$('qEmail').value,
      $('message').value.trim()&&'Predstava: '+$('message').value.trim()].filter(Boolean).join('\n');
    $('resultText').textContent=msg;$('copyStatus').textContent='';
-   $('sendQuoteEmail').href='mailto:martinamundova36@gmail.com?subject='+encodeURIComponent('SBN – Dopyt na event: '+event)+'&body='+encodeURIComponent(msg.replace(/\n/g,'\r\n'));
+   quoteMailto='mailto:martinamundova36@gmail.com?subject='+encodeURIComponent('SBN – Dopyt na event: '+event)+'&body='+encodeURIComponent(msg.replace(/\n/g,'\r\n'));
+   $('qGdpr').checked=false;updateConsent();
  }
  function show(i){
    step=i;heading.textContent=titles[i];
