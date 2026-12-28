@@ -90,6 +90,12 @@
 @media(max-width:700px){.prom-grid{grid-template-columns:repeat(2,1fr);gap:6px}}
 @media(min-width:981px){.links{gap:18px;white-space:nowrap}}
 @media(min-width:981px) and (max-width:1150px){.links{display:none;position:absolute;top:76px;background:white;left:0;right:0;padding:24px 30px;flex-direction:column;align-items:start;box-shadow:0 9px 20px #0001}.links.open{display:flex}.menu{display:block}}
+
+#dialog[open].is-fullscreen{position:fixed;inset:0;margin:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;display:flex;flex-direction:column;border:0;box-shadow:none;overflow:auto}
+#dialog.is-fullscreen .presentation{flex:1 1 auto;min-height:min(320px,45vh);padding:clamp(28px,6vh,72px) 8%;justify-content:center}
+#dialog.is-fullscreen .present-controls{flex:0 0 auto;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+#dialog.is-fullscreen .presentation h2{max-width:min(100%,1000px)}
+@media(max-width:640px){#dialog.is-fullscreen .presentation{padding:60px 24px 24px}#dialog.is-fullscreen .present-controls{padding:10px 12px max(10px,env(safe-area-inset-bottom));gap:7px}#dialog.is-fullscreen .present-controls button{padding:7px 10px}}
 </style></head>
 <body>
 <header class="top"><div class="wrap nav">
@@ -188,9 +194,14 @@ musicToggle.onclick=()=>{musicEnabled=!musicEnabled;syncPromMusic()};
 function setPlay(v){playing=v;clearInterval(timer);$('play').textContent=v?'Pozastaviť':'Prehrať';$('slide').classList.toggle('is-paused',!v);if(v)timer=setInterval(()=>showSlide(slideIndex+1),11000);syncPromMusic()}
 function openPresentation(d){previousFocus=document.activeElement;deck=d;promMusic.pause();promMusic.currentTime=0;musicEnabled=true;showSlide(0);dlg.showModal();$('close').focus();setPlay(!matchMedia('(prefers-reduced-motion: reduce)').matches)}
 $('venuePresentation').onclick=()=>openPresentation(venue);$('close').onclick=()=>dlg.close();$('prev').onclick=()=>showSlide(slideIndex-1);$('next').onclick=()=>showSlide(slideIndex+1);$('play').onclick=()=>setPlay(!playing);
-$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(dlg.requestFullscreen)await dlg.requestFullscreen();else $('fullscreen').textContent='Táto funkcia nie je dostupná'}catch{$('fullscreen').textContent='Celá obrazovka nie je dostupná'}};document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'Ukončiť celú obrazovku':'Celá obrazovka'});
+const fullscreenControl=$('fullscreen');let presentationNativeFullscreen=false;
+function setPresentationFullscreen(active){dlg.classList.toggle('is-fullscreen',active);fullscreenControl.textContent=active?'Ukončiť celú obrazovku':'Celá obrazovka';fullscreenControl.setAttribute('aria-pressed',String(active));}
+function exitPresentationFullscreen(){setPresentationFullscreen(false);if(presentationNativeFullscreen&&document.fullscreenElement===document.documentElement&&document.exitFullscreen){presentationNativeFullscreen=false;document.exitFullscreen().catch(()=>{})}else{presentationNativeFullscreen=false}}
+fullscreenControl.setAttribute('aria-pressed','false');
+fullscreenControl.onclick=async()=>{if(dlg.classList.contains('is-fullscreen')){exitPresentationFullscreen();return}setPresentationFullscreen(true);if(!document.fullscreenElement&&document.documentElement.requestFullscreen&&document.fullscreenEnabled!==false){try{await document.documentElement.requestFullscreen();if(dlg.open&&dlg.classList.contains('is-fullscreen'))presentationNativeFullscreen=true;else if(document.fullscreenElement===document.documentElement)await document.exitFullscreen()}catch{/* CSS fullscreen remains active */}}};
+document.addEventListener('fullscreenchange',()=>{if(presentationNativeFullscreen&&!document.fullscreenElement){presentationNativeFullscreen=false;setPresentationFullscreen(false)}});
 $('inquire').onclick=()=>{if(data.some(d=>d.id===deck.id))select.value=deck.title;dlg.close();location.hash='kontakt';setTimeout(()=>select.focus(),100)};
-dlg.addEventListener('close',()=>{setPlay(false);promMusic.currentTime=0;musicToggle.hidden=true;if(document.fullscreenElement===dlg)document.exitFullscreen().catch(()=>{});previousFocus?.focus()});dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight')showSlide(slideIndex+1);if(e.key==='ArrowLeft')showSlide(slideIndex-1)});dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',()=>{setPlay(false);promMusic.currentTime=0;musicToggle.hidden=true;exitPresentationFullscreen();previousFocus?.focus()});dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight')showSlide(slideIndex+1);if(e.key==='ArrowLeft')showSlide(slideIndex-1)});dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('menu').onclick=()=>{const open=$('nav').classList.toggle('open');$('menu').setAttribute('aria-expanded',open);$('menu').textContent=open?'×':'☰'};$('nav').querySelectorAll('a').forEach(a=>a.onclick=()=>{$('nav').classList.remove('open');$('menu').setAttribute('aria-expanded','false');$('menu').textContent='☰'});
 const now=new Date();$('year').textContent=now.getFullYear();const minDate=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');$('date').min=minDate;
 $('inquiry').onsubmit=e=>{e.preventDefault();const date=$('date').value;const formatted=date?date.split('-').reverse().join('.'):'Zatiaľ neurčený';const msg=['Dobrý deň, mám záujem o event v SBN.','Typ: '+select.value,'Termín: '+formatted,'Počet hostí: '+($('guests').value||'Zatiaľ neurčený'),'Meno/organizácia: '+$('name').value,'Predstava: '+($('message').value||'Dohodneme individuálne')].join('\n');$('resultText').textContent=msg;$('sms').href='sms:+421949226931?body='+encodeURIComponent(msg);$('resultArea').hidden=false;$('copyStatus').textContent='Dopyt je pripravený. Nebol odoslaný.'};
