@@ -188,10 +188,10 @@ html:has(#quote[open]){overflow:hidden}
 <div hidden id="resultArea">
 <div id="resultText"></div>
 <button type="button" id="editQuote">Upraviť kontakt</button>
-<p>Údaje slúžia na vybavenie dopytu. Web ich neukladá ani neodosiela. SMS odošlete až v aplikácii Správy na číslo SBN Events +421 949 226 931.</p>
+<p>Údaje slúžia na vybavenie dopytu. Web ich neukladá ani neodosiela. Po kliknutí na tlačidlo sa otvorí e-mail s vyplneným dopytom pre martinamundova36@gmail.com. Dopyt odošlite vo svojej e-mailovej aplikácii.</p>
 <p id="copyStatus" role="status"></p></div>
 </div>
-<div class="qBottom"><button class="btn gold" type="submit" id="qNext">Pokračovať →</button><button type="button" class="btn" id="copy" hidden>Skopírovať</button><a id="sms" class="btn gold" hidden>Otvoriť SMS</a></div>
+<div class="qBottom"><button class="btn gold" type="submit" id="qNext">Pokračovať →</button><button type="button" class="btn" id="copy" hidden>Skopírovať</button><a id="sendQuoteEmail" class="btn gold" hidden>Odoslať e-mailom</a></div>
 </form></dialog></section>
 </main>
 <footer class="footer"><div class="wrap foot"><a href="#domov" class="brand"><img class="seal" src="sbn-logo.png" alt="SBN" width="60" height="60"><span class="brandtext">PRENÁJOM<small>PRIESTOROV &amp; EVENTY</small></span></a><span>© <span id="year"></span> SBN – Prenájom priestorov &amp; Eventy</span><a href="https://www.sbn.sk/" target="_blank" rel="noopener">Tanečná škola SBN</a><a href="#kontakt">Kontakt</a><a href="https://wa.me/?text=SBN%20%E2%80%93%20Pren%C3%A1jom%20priestorov%20%26%20Eventy%20%E2%80%93%20svadby%2C%20stu%C5%BEkov%C3%A9%2C%20oslavy%20a%20firemn%C3%A9%20podujatia.%20https%3A%2F%2Fmartinamundova36-ux.github.io%2Fsbn-events%2F%3Fshare%3D2" target="_blank" rel="noopener noreferrer">Zdieľať cez WhatsApp</a><button type="button" data-native-share hidden>Zdieľať web</button><a data-share-email href="mailto:?subject=SBN%20%E2%80%93%20Pren%C3%A1jom%20priestorov%20%26%20Eventy%20%E2%80%93%20eventov%C3%A9%20priestory&amp;body=SBN%20Events%0D%0A%0D%0ASvadby%2C%20stu%C5%BEkov%C3%A9%2C%20oslavy%20a%20firemn%C3%A9%20podujatia%20v%20Bratislave.%20Kapacita%3A%20130%20os%C3%B4b%20na%20sedenie%2C%20a%C5%BE%20300%20os%C3%B4b%20na%20st%C3%A1tie.%0D%0A%0D%0Ahttps%3A%2F%2Fmartinamundova36-ux.github.io%2Fsbn-events%2F">Zdieľať e-mailom</a></div></footer>
@@ -338,7 +338,7 @@ const now=new Date();$('year').textContent=now.getFullYear();const minDate=now.g
      $('qEmail').value&&'E-mail: '+$('qEmail').value,
      $('message').value.trim()&&'Predstava: '+$('message').value.trim()].filter(Boolean).join('\n');
    $('resultText').textContent=msg;$('copyStatus').textContent='';
-   $('sms').href='sms:+421949226931'+(/iPhone|iPad|iPod/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(msg);
+   $('sendQuoteEmail').href='mailto:martinamundova36@gmail.com?subject='+encodeURIComponent('SBN – Dopyt na event: '+event)+'&body='+encodeURIComponent(msg.replace(/\n/g,'\r\n'));
  }
  function show(i){
    step=i;heading.textContent=titles[i];
@@ -349,7 +349,7 @@ const now=new Date();$('year').textContent=now.getFullYear();const minDate=now.g
      el.querySelectorAll('input,textarea').forEach(input=>input.disabled=j!==i);
    });
    $('qBack').style.visibility=i?'visible':'hidden';
-   next.hidden=i===3;$('sms').hidden=$('copy').hidden=i!==3;
+   next.hidden=i===3;$('sendQuoteEmail').hidden=$('copy').hidden=i!==3;
    next.textContent=i===2?'Skontrolovať dopyt →':'Pokračovať →';
    mark(select,event);mark($('guests'),group);
    if(i===3)review();
@@ -456,4 +456,3 @@ if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce
   });
 })();
 </script></body></html>
-
