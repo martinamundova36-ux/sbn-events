@@ -192,11 +192,11 @@ html:has(#quote[open]){overflow:hidden}
 <div hidden id="resultArea">
 <div id="resultText"></div>
 <button type="button" id="editQuote">Upraviť kontakt</button>
-<p>Údaje slúžia na vybavenie dopytu. Po kliknutí na tlačidlo sa otvorí pripravený e-mail, ktorý odošlete vo svojej e-mailovej aplikácii.</p>
+<p>Údaje slúžia na vybavenie dopytu. Po kliknutí na tlačidlo sa dopyt odošle priamo organizátorovi.</p>
 <div class="qConsent"><input type="checkbox" id="qGdpr" required><label for="qGdpr">Potvrdzujem, že som sa oboznámil/a s <a href="https://www.sbn.sk/obchodne-podmienky" target="_blank" rel="noopener noreferrer">informáciami o spracúvaní osobných údajov (GDPR)</a>.</label></div>
 <p id="copyStatus" role="status"></p></div>
 </div>
-<div class="qBottom"><button class="btn gold" type="submit" id="qNext">Pokračovať →</button><button type="button" class="btn" id="copy" hidden>Skopírovať</button><a id="sendQuoteEmail" class="btn gold" hidden>Odoslať e-mailom</a></div>
+<div class="qBottom"><button class="btn gold" type="submit" id="qNext">Pokračovať →</button><button type="button" class="btn" id="copy" hidden>Skopírovať</button><button type="button" id="sendQuoteEmail" class="btn gold" hidden disabled>Odoslať dopyt</button></div>
 </form></dialog></section>
 </main>
 <footer class="footer"><div class="wrap foot"><a href="#domov" class="brand"><img class="seal" src="sbn-logo.png" alt="SBN" width="60" height="60"><span class="brandtext">PRENÁJOM<small>PRIESTOROV &amp; EVENTY</small></span></a><span>© <span id="year"></span> SBN – Prenájom priestorov &amp; Eventy</span><a href="https://www.sbn.sk/" target="_blank" rel="noopener">Tanečná škola SBN</a><a href="#kontakt">Kontakt</a><a href="https://wa.me/?text=SBN%20%E2%80%93%20Pren%C3%A1jom%20priestorov%20%26%20Eventy%20%E2%80%93%20svadby%2C%20stu%C5%BEkov%C3%A9%2C%20oslavy%20a%20firemn%C3%A9%20podujatia.%20https%3A%2F%2Fmartinamundova36-ux.github.io%2Fsbn-events%2F%3Fshare%3D2" target="_blank" rel="noopener noreferrer">Zdieľať cez WhatsApp</a><button type="button" data-native-share hidden>Zdieľať web</button><a data-share-email href="mailto:?subject=SBN%20%E2%80%93%20Pren%C3%A1jom%20priestorov%20%26%20Eventy%20%E2%80%93%20eventov%C3%A9%20priestory&amp;body=SBN%20Events%0D%0A%0D%0ASvadby%2C%20stu%C5%BEkov%C3%A9%2C%20oslavy%20a%20firemn%C3%A9%20podujatia%20v%20Bratislave.%20Kapacita%3A%20130%20os%C3%B4b%20na%20sedenie%2C%20a%C5%BE%20300%20os%C3%B4b%20na%20st%C3%A1tie.%0D%0A%0D%0Ahttps%3A%2F%2Fmartinamundova36-ux.github.io%2Fsbn-events%2F">Zdieľať e-mailom</a></div></footer>
@@ -334,13 +334,31 @@ const now=new Date();$('year').textContent=now.getFullYear();const minDate=now.g
    mark($('guests'),group);
  };
  $('qPhone').oninput=()=>{const p=$('qPhone');p.setCustomValidity(p.value.replace(/\D/g,'').length<6?'Zadajte telefónne číslo.':'')};
- let quoteMailto='';
+ let requestId='', fingerprint='', busy=false, completed=false;
  function updateConsent(){
    const accepted=$('qGdpr').checked,link=$('sendQuoteEmail');
-   if(accepted)link.href=quoteMailto;else link.removeAttribute('href');
-   link.setAttribute('aria-disabled',String(!accepted));$('copy').disabled=!accepted;
+   link.disabled=!accepted||busy||completed;
+   link.setAttribute('aria-disabled',String(link.disabled));$('copy').disabled=!accepted;
  }
  $('qGdpr').onchange=updateConsent;
+ $('sendQuoteEmail').onclick=async()=>{
+   if(busy||completed||!$('qGdpr').checked)return;
+   const payload={event,guests:$('exact').value||group,date:$('date').value,name:$('name').value.trim(),phone:$('qPhone').value.trim().replace(/[().-]/g,''),email:$('qEmail').value.trim(),notes:$('message').value.trim(),gdpr:true};
+   const signature=JSON.stringify(payload);
+   if(signature!==fingerprint){requestId=crypto.randomUUID();fingerprint=signature;}
+   const button=$('sendQuoteEmail'),status=$('copyStatus');
+   busy=true;updateConsent();button.textContent='Odosielam dopyt…';status.textContent='';
+   $('qBack').disabled=$('editQuote').disabled=$('qClose').disabled=true;
+   try{
+     const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx5dGN6enhsYWJ2d3pqZnJxeHdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NjI5MzQsImV4cCI6MjExNDAzODkzNH0.tlZj-Uv2JHpFC5VYMEBAjeJwvALnxdTNHDRJ-JW1Ihw';
+     const response=await fetch('https://lytczzxlabvwzjfrqxwh.supabase.co/functions/v1/submit-inquiry',{method:'POST',headers:{'Content-Type':'application/json','apikey':key,'Authorization':'Bearer '+key},body:JSON.stringify({...payload,id:requestId}),signal:AbortSignal.timeout(35000)});
+     const result=await response.json();
+     if(!response.ok||!['sent','received'].includes(result.status)||result.reference!==requestId)throw new Error(result.error||'invalid_response');
+     completed=true;status.textContent='Ďakujeme za váš dopyt. Budeme vás kontaktovať čo najskôr.';button.textContent='Dopyt prijatý';
+   }catch(error){status.textContent='Dopyt sa nepodarilo potvrdiť. Skontrolujte údaje a skúste znova.';button.textContent='Odoslať dopyt';}
+   finally{busy=false;updateConsent();$('qClose').disabled=false;$('qBack').disabled=$('editQuote').disabled=completed;}
+ };
+ modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
  function review(){
    const date=$('date').value;
    const msg=['Dobrý deň, prosím o cenovú ponuku pre podujatie v SBN.',
@@ -350,7 +368,6 @@ const now=new Date();$('year').textContent=now.getFullYear();const minDate=now.g
      $('qEmail').value&&'E-mail: '+$('qEmail').value,
      $('message').value.trim()&&'Predstava: '+$('message').value.trim()].filter(Boolean).join('\n');
    $('resultText').textContent=msg;$('copyStatus').textContent='';
-   quoteMailto='mailto:martinamundova36@gmail.com?subject='+encodeURIComponent('SBN – Dopyt na event: '+event)+'&body='+encodeURIComponent(msg.replace(/\n/g,'\r\n'));
    $('qGdpr').checked=false;updateConsent();
  }
  function show(i){
@@ -369,6 +386,8 @@ const now=new Date();$('year').textContent=now.getFullYear();const minDate=now.g
    heading.parentElement.scrollTop=0;heading.focus({preventScroll:true});
  }
  function openQuote(title){
+   if(busy)return;
+   if(completed){form.reset();event='';group='';requestId='';fingerprint='';completed=false;$('qPhone').setCustomValidity('');$('qBack').disabled=$('editQuote').disabled=false;$('sendQuoteEmail').textContent='Odoslať dopyt';}
    if(types.includes(title))event=title;
    modal.showModal();play(playing);show(0);
  }
