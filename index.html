@@ -192,7 +192,7 @@ html:has(#quote[open]){overflow:hidden}
 <link rel="apple-touch-icon" href="./app-192.png">
 <link rel="icon" href="./app-192.png">
 <style>
-#installHelp{margin:auto;max-height:90dvh;overflow:auto}
+#installSbn{position:relative;z-index:2;touch-action:manipulation}#installHelp{margin:auto;max-height:90dvh;overflow:auto}
 #installHelp .btn{width:100%;margin-top:8px}
 #installHelp img{margin:0 auto 12px;border-radius:16px}
 #installHelp [hidden],#installSbn[hidden]{display:none!important}
@@ -212,7 +212,7 @@ html:has(#quote[open]){overflow:hidden}
     if(!el('installNow'))return;
     const hide=installed||standalone.matches||!!navigator.standalone;
     el('installSbn').hidden=hide;
-    if(hide){el('installHelp').close();return}
+    if(hide){el('installHelp').close?.();return}
     el('installNow').hidden=!promptEvent;
     el('openChrome').hidden=!android||!!promptEvent||location.search.includes('install=chrome');
     el('copyInstall').hidden=!!promptEvent;
@@ -238,12 +238,19 @@ html:has(#quote[open]){overflow:hidden}
       catch{window.prompt('Skopírujte odkaz',url.href)}
     };
     el('closeInstall').onclick=()=>help.close();
-    function showHelp(){if(!help.open)help.showModal()}
+    function showHelp(){
+      if(help.open)return;
+      if(help.showModal)help.showModal();
+      else {
+        help.setAttribute('open','');
+        help.style.cssText='display:block;position:fixed;inset:0;z-index:99999;height:fit-content';
+        el('closeInstall').onclick=()=>{help.removeAttribute('open');help.style.display='none'};
+      }
+    }
     async function install(){
       if(!promptEvent){showHelp();return}
       const event=promptEvent;
       promptEvent=null;
-      help.close();
       try{
         await event.prompt();
         const choice=await event.userChoice;
@@ -251,7 +258,11 @@ html:has(#quote[open]){overflow:hidden}
       }catch{showHelp()}
       syncInstall();
     }
-    el('installNow').onclick=el('installSbn').onclick=install;
+    el('installNow').onclick=install;
+    el('installSbn').onclick=event=>{
+      showHelp();
+      if(help.open||help.hasAttribute('open'))event.preventDefault();
+    };
     syncInstall();
     if(!el('installSbn').hidden&&new URLSearchParams(location.search).has('install'))showHelp();
     if('serviceWorker' in navigator)navigator.serviceWorker.register('./app-worker.js').catch(console.warn);
@@ -269,7 +280,7 @@ html:has(#quote[open]){overflow:hidden}
 <section class="hero" aria-label="SBN – Prenájom priestorov &amp; Eventy">
 <div id="heroPhoto" class="hero-photos" aria-hidden="true"><img class="hero-frame current" src="sbn-hero-1.webp" alt="" fetchpriority="high"><img class="hero-frame" src="sbn-hero-2.webp" alt=""><img class="hero-frame" src="sbn-hero-3.webp" alt=""><img class="hero-frame" src="sbn-hero-2.webp" alt=""></div>
 <div class="wrap hero-content">
-<div class="hero-copy"><div class="eyebrow">SBN – Prenájom priestorov &amp; Eventy</div><div class="hero-text" id="heroText"><h1 id="heroTitle">Prenájom priestorov<br>a organizácia eventov<br>v Bratislave</h1><div id="heroWord" class="hero-word">Stužkové · Svadby · Oslavy</div><p id="heroDesc">Priestory tanečnej školy SBN sú vhodné na organizovanie stužkových slávností, svadieb, narodeninových osláv, firemných večierkov a ďalších spoločenských podujatí. Klub sa nachádza v priestoroch hotela, ktorého súčasťou je bar a reštaurácia.</p></div><div class="hero-capacity">Kapacita: 130 osôb na sedenie, až 300 osôb na státie</div><div class="actions"><a class="btn gold" href="#eventy">Objaviť eventové balíky</a><a class="btn outline" href="https://wa.me/?text=SBN%20%E2%80%93%20Pren%C3%A1jom%20priestorov%20%26%20Eventy%20%E2%80%93%20svadby%2C%20stu%C5%BEkov%C3%A9%2C%20oslavy%20a%20firemn%C3%A9%20podujatia.%20https%3A%2F%2Fmartinamundova36-ux.github.io%2Fsbn-events%2F%3Fshare%3D2" target="_blank" rel="noopener noreferrer" aria-label="Zdieľať web SBN – Prenájom priestorov &amp; Eventy cez WhatsApp">Zdieľať cez WhatsApp</a><button class="btn outline" type="button" data-native-share hidden>Zdieľať web</button><a class="btn outline" data-share-email href="mailto:?subject=SBN%20%E2%80%93%20Pren%C3%A1jom%20priestorov%20%26%20Eventy%20%E2%80%93%20eventov%C3%A9%20priestory&amp;body=SBN%20Events%0D%0A%0D%0ASvadby%2C%20stu%C5%BEkov%C3%A9%2C%20oslavy%20a%20firemn%C3%A9%20podujatia%20v%20Bratislave.%20Kapacita%3A%20130%20os%C3%B4b%20na%20sedenie%2C%20a%C5%BE%20300%20os%C3%B4b%20na%20st%C3%A1tie.%0D%0A%0D%0Ahttps%3A%2F%2Fmartinamundova36-ux.github.io%2Fsbn-events%2F">Zdieľať e-mailom</a><button type="button" class="btn outline" id="installSbn" hidden>Stiahnuť aplikáciu</button></div></div>
+<div class="hero-copy"><div class="eyebrow">SBN – Prenájom priestorov &amp; Eventy</div><div class="hero-text" id="heroText"><h1 id="heroTitle">Prenájom priestorov<br>a organizácia eventov<br>v Bratislave</h1><div id="heroWord" class="hero-word">Stužkové · Svadby · Oslavy</div><p id="heroDesc">Priestory tanečnej školy SBN sú vhodné na organizovanie stužkových slávností, svadieb, narodeninových osláv, firemných večierkov a ďalších spoločenských podujatí. Klub sa nachádza v priestoroch hotela, ktorého súčasťou je bar a reštaurácia.</p></div><div class="hero-capacity">Kapacita: 130 osôb na sedenie, až 300 osôb na státie</div><div class="actions"><a class="btn gold" href="#eventy">Objaviť eventové balíky</a><a class="btn outline" href="https://wa.me/?text=SBN%20%E2%80%93%20Pren%C3%A1jom%20priestorov%20%26%20Eventy%20%E2%80%93%20svadby%2C%20stu%C5%BEkov%C3%A9%2C%20oslavy%20a%20firemn%C3%A9%20podujatia.%20https%3A%2F%2Fmartinamundova36-ux.github.io%2Fsbn-events%2F%3Fshare%3D2" target="_blank" rel="noopener noreferrer" aria-label="Zdieľať web SBN – Prenájom priestorov &amp; Eventy cez WhatsApp">Zdieľať cez WhatsApp</a><button class="btn outline" type="button" data-native-share hidden>Zdieľať web</button><a class="btn outline" data-share-email href="mailto:?subject=SBN%20%E2%80%93%20Pren%C3%A1jom%20priestorov%20%26%20Eventy%20%E2%80%93%20eventov%C3%A9%20priestory&amp;body=SBN%20Events%0D%0A%0D%0ASvadby%2C%20stu%C5%BEkov%C3%A9%2C%20oslavy%20a%20firemn%C3%A9%20podujatia%20v%20Bratislave.%20Kapacita%3A%20130%20os%C3%B4b%20na%20sedenie%2C%20a%C5%BE%20300%20os%C3%B4b%20na%20st%C3%A1tie.%0D%0A%0D%0Ahttps%3A%2F%2Fmartinamundova36-ux.github.io%2Fsbn-events%2F">Zdieľať e-mailom</a><a class="btn outline" id="installSbn" href="?install=1">Stiahnuť aplikáciu</a></div></div>
 
 </div></section>
 <div class="wrap quick"><a href="#eventy"><span class="qicon">300</span><span><b>130 na sedenie · 300 na státie</b><small>Spoločenské podujatia v SBN</small></span></a><a href="#priestory"><span class="qicon">◇</span><span><b>Eventové priestory</b><small>Tomášikova 34, Bratislava</small></span></a><a href="#kontakt"><span class="qicon">◎</span><span><b>Váš termín</b><small>Nezáväzná konzultácia</small></span></a></div>
