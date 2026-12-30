@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="sk">
-<head><meta charset="UTF-8"><script>try{const lang=localStorage.getItem("sbnEventsLang");if(["en","uk","ru"].includes(lang)&&!new URLSearchParams(location.search).has("lang"))location.replace(lang+".html"+location.search+location.hash)}catch{}</script>
+<head><meta charset="UTF-8"><script>
+try{
+ const requested=new URLSearchParams(location.search).get('lang');
+ const language=requested||localStorage.getItem('sbnEventsLang');
+ if(['en','ru','uk'].includes(language)){
+   window.sbnRedirecting=true;
+   location.replace(language+'.html'+location.search+location.hash);
+ }
+}catch{}
+</script>
 <link rel="canonical" href="https://martinamundova36-ux.github.io/sbn-events/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sk_SK">
@@ -275,12 +284,45 @@ html:has(#quote[open]){overflow:hidden}
 html:has(#blogy:target){scroll-behavior:auto}
 #blogy .blog-dismiss{float:right;position:relative;z-index:1;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);font-size:26px;text-decoration:none;color:var(--ink);margin-left:10px}
 #blogy .blog-dismiss:hover{background:var(--gold-light)}
+</style><style>
+#sbnLanguage{position:relative;display:inline-block;font:600 14px/1.3 system-ui;text-align:left;color:#181711;letter-spacing:normal;text-transform:none}
+#sbnLanguage summary{box-sizing:border-box;list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;width:62px;height:42px;border-radius:6px;border:1px solid #b39a69;background:#fff}
+#sbnLanguage summary::-webkit-details-marker{display:none}
+#sbnLanguage summary:after{content:'';border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);width:6px;height:6px;margin-top:-3px}
+#sbnLanguage[open] summary:after{transform:rotate(225deg);margin-top:3px}
+#sbnLanguage .languages{position:absolute;right:0;top:calc(100% + 6px);width:158px;z-index:50;padding:5px;background:white;border:1px solid #dedbd4;border-radius:9px;box-shadow:0 8px 26px #0002}
+#sbnLanguage a{display:flex;align-items:center;justify-content:space-between;color:#181711;text-decoration:none;padding:0 12px;min-height:45px;border-radius:5px}
+#sbnLanguage a:hover,#sbnLanguage a:focus-visible,#sbnLanguage a[aria-current]{background:#f3ecdc}
+#sbnLanguage a[aria-current]:after{content:'✓'}
 </style></head>
 <body>
 <header class="top"><div class="wrap nav">
 <a href="#domov" class="brand" aria-label="SBN – Prenájom priestorov &amp; Eventy – domov"><img class="seal" src="sbn-logo.png" alt="SBN" width="60" height="60"><span class="brandtext">PRENÁJOM<small>PRIESTOROV &amp; EVENTY</small></span></a>
 <nav class="links" id="nav" aria-label="Hlavná navigácia"><a href="#domov">Domov</a><a href="#eventy">Eventové balíky</a><a href="#priestory">Priestory</a><a href="#organizacia">Organizácia</a><a href="#blogy">Blogy</a><a href="#kontakt">Kontakt</a></nav>
-<div class="navright"><select id="sbnLanguage" aria-label="Jazyk" style="border:1px solid #b39a69;border-radius:6px;background:#fff;color:#161510;font:bold 14px system-ui;height:40px;width:62px;padding:4px;cursor:pointer"><option aria-label="Slovenčina" lang="sk" value="sk" selected>SK</option><option aria-label="English" lang="en" value="en" >EN</option><option aria-label="Русский" lang="ru" value="ru" >RU</option><option aria-label="Українська" lang="uk" value="uk" >UA</option></select><script>(()=>{const sel=document.getElementById("sbnLanguage");const lang=document.documentElement.lang;try{localStorage.setItem("sbnEventsLang",lang)}catch{}sel.onchange=()=>{const l=sel.value;const url=new URL(l==="sk"?"./":l+".html",location.href);url.search=location.search;url.searchParams.set("lang",l);url.hash=location.hash;location.assign(url.href)};window.addEventListener("pageshow",()=>sel.value=lang)})();</script><a href="#kontakt" class="btn gold navcta">Naplánovať event</a><button type="button" class="menu" id="menu" aria-label="Otvoriť menu" aria-expanded="false" aria-controls="nav">☰</button></div>
+<div class="navright"><details id="sbnLanguage"><summary aria-label="Jazyk · Slovenčina">SK</summary><div class="languages"><a href="./?lang=sk" hreflang="sk" lang="sk" aria-current="page">Slovenčina</a><a href="en.html?lang=en" hreflang="en" lang="en">English</a><a href="ru.html?lang=ru" hreflang="ru" lang="ru">Русский</a><a href="uk.html?lang=uk" hreflang="uk" lang="uk">Українська</a></div></details>
+<script>
+(()=>{
+ const menu=document.getElementById('sbnLanguage');
+ const lang=document.documentElement.lang;
+ function save(l){try{localStorage.setItem('sbnEventsLang',l)}catch{}}
+ if(!window.sbnRedirecting)save(lang);
+ function refresh(){
+   for(const link of menu.querySelectorAll('a')){
+     const url=new URL(link.href);
+     url.search=location.search;
+     url.searchParams.set('lang',link.lang);
+     url.hash=location.hash;
+     link.href=url.href;
+   }
+ }
+ refresh();
+ window.addEventListener('hashchange',refresh);
+ window.addEventListener('pageshow',()=>{menu.open=false;refresh()});
+ document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
+ menu.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus()}});
+ menu.addEventListener('toggle',()=>{if(menu.open){const nav=document.getElementById('nav');if(nav?.classList.contains('open')){nav.classList.remove('open');const toggle=document.getElementById('menu');toggle.setAttribute('aria-expanded','false');toggle.textContent='☰'}}});
+})();
+</script><a href="#kontakt" class="btn gold navcta">Naplánovať event</a><button type="button" class="menu" id="menu" aria-label="Otvoriť menu" aria-expanded="false" aria-controls="nav">☰</button></div>
 </div></header>
 <main id="domov">
 <section class="hero" aria-label="SBN – Prenájom priestorov &amp; Eventy">
