@@ -192,7 +192,10 @@ html:has(#quote[open]){overflow:hidden}
 <link rel="apple-touch-icon" href="./app-192.png">
 <link rel="icon" href="./app-192.png">
 <style>
-#installSbn[hidden]{display:none!important}
+#installHelp{margin:auto;max-height:90dvh;overflow:auto}
+#installHelp .btn{width:100%;margin-top:8px}
+#installHelp img{margin:0 auto 12px;border-radius:16px}
+#installHelp [hidden],#installSbn[hidden]{display:none!important}
 #installHelp{width:min(90vw,410px);padding:28px;border:none;border-radius:16px;background:#171714;color:white;line-height:1.55}
 #installHelp::backdrop{background:#000b}
 #installHelp h2{color:#e4cf9f;font-size:1.6rem;margin:0}
@@ -202,38 +205,55 @@ html:has(#quote[open]){overflow:hidden}
 (()=>{
   let promptEvent, installed=false;
   const standalone=matchMedia('(display-mode: standalone)');
+  const el=id=>document.getElementById(id);
+  const android=/Android/i.test(navigator.userAgent);
+  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   function syncInstall(){
-    const button=document.getElementById('installSbn');
-    if(button)button.hidden=installed||standalone.matches||!!navigator.standalone;
+    if(!el('installNow'))return;
+    const hide=installed||standalone.matches||!!navigator.standalone;
+    el('installSbn').hidden=hide;
+    if(hide){el('installHelp').close();return}
+    el('installNow').hidden=!promptEvent;
+    el('openChrome').hidden=!android||!!promptEvent||location.search.includes('install=chrome');
+    el('copyInstall').hidden=!!promptEvent;
+    el('installSteps').textContent=promptEvent?
+      'Inštalácia je pripravená. Potvrďte ju v prehliadači.':apple?
+      'V Safari klepnite na Zdieľať → Pridať na plochu → Pridať. Ak ste v inej aplikácii, skopírujte odkaz a vložte ho do Safari.':android?
+      'V Chrome klepnite vpravo hore na ⋮ → Pridať na plochu → Inštalovať. Ak vidíte len možnosť Vytvoriť odkaz, pridá vám na plochu skratku. Ak ponuku nevidíte, skopírujte odkaz a vložte ho priamo do Chrome.':
+      'V Chrome otvorte ponuku ⋮ → Prenášať, uložiť a zdieľať → Inštalovať stránku ako aplikáciu. Na inštaláciu v mobile otvorte odkaz v Chrome alebo Safari.';
   }
   window.addEventListener('beforeinstallprompt',event=>{
     event.preventDefault();
     promptEvent=event;
-  });
-  window.addEventListener('appinstalled',()=>{
-    installed=true;
-    promptEvent=null;
     syncInstall();
-    document.getElementById('installHelp')?.close();
   });
+  window.addEventListener('appinstalled',()=>{installed=true;promptEvent=null;syncInstall()});
   standalone.addEventListener?.('change',syncInstall);
   document.addEventListener('DOMContentLoaded',()=>{
-    syncInstall();
-    const help=document.getElementById('installHelp');
-    document.getElementById('installSbn').onclick=async()=>{
-      if(promptEvent){
-        const event=promptEvent;
-        promptEvent=null;
-        try{await event.prompt();return}catch{}
-      }
-      const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-      document.getElementById('installSteps').textContent=apple?
-        'Otvorte stránku v Safari. Klepnite na Zdieľať, vyberte Pridať na plochu a potvrďte Pridať.':
-        /Android/.test(navigator.userAgent)?
-        'Otvorte stránku v Chrome. V ponuke ⋮ vyberte Pridať na plochu a potom Inštalovať alebo Vytvoriť odkaz.':
-        'V prehliadači Chrome alebo Edge vyhľadajte v ponuke možnosť inštalácie stránky ako aplikácie. Ak ju nevidíte, otvorte stránku v mobile cez Chrome alebo Safari.';
-      help.showModal();
+    const help=el('installHelp');
+    const url=new URL('./?install=1',location.href);
+    el('openChrome').href='intent://'+url.host+url.pathname+'?install=chrome#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url.href)+';end';
+    el('copyInstall').onclick=async()=>{
+      try{await navigator.clipboard.writeText(url.href);el('copyInstall').textContent='Odkaz skopírovaný'}
+      catch{window.prompt('Skopírujte odkaz',url.href)}
     };
+    el('closeInstall').onclick=()=>help.close();
+    function showHelp(){if(!help.open)help.showModal()}
+    async function install(){
+      if(!promptEvent){showHelp();return}
+      const event=promptEvent;
+      promptEvent=null;
+      help.close();
+      try{
+        await event.prompt();
+        const choice=await event.userChoice;
+        if(choice.outcome==='accepted')installed=true;
+      }catch{showHelp()}
+      syncInstall();
+    }
+    el('installNow').onclick=el('installSbn').onclick=install;
+    syncInstall();
+    if(!el('installSbn').hidden&&new URLSearchParams(location.search).has('install'))showHelp();
     if('serviceWorker' in navigator)navigator.serviceWorker.register('./app-worker.js').catch(console.warn);
   });
 })();
@@ -298,7 +318,15 @@ html:has(#quote[open]){overflow:hidden}
 <div class="qBottom"><button class="btn gold" type="submit" id="qNext">Pokračovať →</button><button type="button" class="btn" id="copy" hidden>Skopírovať</button><button type="button" id="sendQuoteEmail" class="btn gold" hidden disabled>Odoslať dopyt</button></div>
 </form></dialog></section>
 </main>
-<dialog id="installHelp" aria-labelledby="installHeading"><h2 id="installHeading">SBN Events</h2><p id="installSteps"></p><form method="dialog"><button class="btn gold" autofocus>Zavrieť</button></form></dialog>
+<dialog id="installHelp" aria-labelledby="installHeading">
+<img src="./app-192.png" width="72" height="72" alt="">
+<h2 id="installHeading">SBN Events</h2>
+<p id="installSteps" aria-live="polite"></p>
+<button type="button" class="btn gold" id="installNow" hidden>Nainštalovať SBN Events</button>
+<a class="btn gold" id="openChrome" hidden>Otvoriť v Chrome</a>
+<button type="button" class="btn outline" id="copyInstall">Kopírovať odkaz</button>
+<button type="button" class="btn outline" id="closeInstall">Zavrieť</button>
+</dialog>
 <footer class="footer"><div class="wrap foot"><a href="#domov" class="brand"><img class="seal" src="sbn-logo.png" alt="SBN" width="60" height="60"><span class="brandtext">PRENÁJOM<small>PRIESTOROV &amp; EVENTY</small></span></a><span>© <span id="year"></span> SBN – Prenájom priestorov &amp; Eventy</span><a href="https://www.sbn.sk/" target="_blank" rel="noopener">Tanečná škola SBN</a><a href="#kontakt">Kontakt</a><a href="https://wa.me/?text=SBN%20%E2%80%93%20Pren%C3%A1jom%20priestorov%20%26%20Eventy%20%E2%80%93%20svadby%2C%20stu%C5%BEkov%C3%A9%2C%20oslavy%20a%20firemn%C3%A9%20podujatia.%20https%3A%2F%2Fmartinamundova36-ux.github.io%2Fsbn-events%2F%3Fshare%3D2" target="_blank" rel="noopener noreferrer">Zdieľať cez WhatsApp</a><button type="button" data-native-share hidden>Zdieľať web</button><a data-share-email href="mailto:?subject=SBN%20%E2%80%93%20Pren%C3%A1jom%20priestorov%20%26%20Eventy%20%E2%80%93%20eventov%C3%A9%20priestory&amp;body=SBN%20Events%0D%0A%0D%0ASvadby%2C%20stu%C5%BEkov%C3%A9%2C%20oslavy%20a%20firemn%C3%A9%20podujatia%20v%20Bratislave.%20Kapacita%3A%20130%20os%C3%B4b%20na%20sedenie%2C%20a%C5%BE%20300%20os%C3%B4b%20na%20st%C3%A1tie.%0D%0A%0D%0Ahttps%3A%2F%2Fmartinamundova36-ux.github.io%2Fsbn-events%2F">Zdieľať e-mailom</a></div></footer>
 <dialog class="overlay" id="dialog" aria-labelledby="slideTitle"><button class="close" id="close" aria-label="Zavrieť prezentáciu">×</button><div class="presentation" id="slide"><div id="slidePhoto"></div><div class="eyebrow" id="slideCategory">SBN – Prenájom priestorov &amp; Eventy</div><h2 id="slideTitle"></h2><p id="slideDesc"></p><span id="weddingNote" hidden>Ilustračná vizualizácia</span><button id="startCorporateMusic" type="button" hidden>▶ Spustiť s hudbou</button></div><div class="present-controls"><button id="prev" aria-label="Predchádzajúci slide">‹</button><span class="progress" id="progress"></span><button id="next" aria-label="Nasledujúci slide">›</button><button id="play">Prehrať</button><button id="presentMusic" type="button" aria-pressed="true" hidden>Vypnúť hudbu</button><audio id="promMusic" src="sbn-stuzkova-hudba.mp3" preload="none" loop></audio><button id="fullscreen">Celá obrazovka</button><button type="button" id="sharePresentation" aria-expanded="false" aria-controls="presentationSharePanel">Zdieľať</button><button id="inquire" class="btn">Mám záujem</button></div><div id="presentationSharePanel" class="presentation-share" hidden><div class="presentation-share-actions"><a id="sharePresentationFb" target="_blank" rel="noopener noreferrer">Facebook</a><button type="button" id="sharePresentationIg">Instagram</button><a id="sharePresentationLi" target="_blank" rel="noopener noreferrer">LinkedIn</a><button type="button" id="sharePresentationCopy">Kopírovať odkaz</button></div><p id="presentationShareStatus" aria-live="polite"></p></div></dialog>
 <script>
