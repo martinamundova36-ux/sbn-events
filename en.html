@@ -285,11 +285,14 @@ html:has(#blogy:target){scroll-behavior:auto}
 #sbnLanguage a{display:flex;align-items:center;justify-content:space-between;color:#181711;text-decoration:none;padding:0 12px;min-height:45px;border-radius:5px}
 #sbnLanguage a:hover,#sbnLanguage a:focus-visible,#sbnLanguage a[aria-current]{background:#f3ecdc}
 #sbnLanguage a[aria-current]:after{content:'✓'}
+</style><style>
+#nav .events-intro{white-space:normal;line-height:1.35;text-wrap:balance}
+@media(min-width:1151px){#nav .events-intro{max-width:155px;text-align:center} .top .nav{max-width:1400px} .top .nav .links{gap:clamp(10px,1vw,16px)}}
 </style></head>
 <body>
 <header class="top"><div class="wrap nav">
 <a href="#domov" class="brand" aria-label="SBN Events – Back to top"><img class="seal" src="sbn-logo.png" alt="SBN" width="60" height="60"><span class="brandtext">VENUE<small>HIRE & EVENTS</small></span></a>
-<nav class="links" id="nav" aria-label="Main navigation"><a href="https://www.sbn.sk/" style="white-space:nowrap">SBN.sk <span aria-hidden="true">↗</span></a><a href="#eventy">Event packages</a><a href="#priestory">Venue</a><a href="#organizacia">Planning</a><a href="#blogy">Blog</a><a href="#kontakt">Contact</a></nav>
+<nav class="links" id="nav" aria-label="Main navigation"><a href="#domov" class="events-intro">Venue hire and events</a><a href="#eventy">Event packages</a><a href="#priestory">Venue</a><a href="#organizacia">Planning</a><a href="#blogy">Blog</a><a href="#kontakt">Contact</a></nav>
 <div class="navright"><details id="sbnLanguage"><summary aria-label="Language · English">EN</summary><div class="languages"><a href="./?lang=sk" hreflang="sk" lang="sk">Slovenčina</a><a href="en.html?lang=en" hreflang="en" lang="en" aria-current="page">English</a><a href="ru.html?lang=ru" hreflang="ru" lang="ru">Русский</a><a href="uk.html?lang=uk" hreflang="uk" lang="uk">Українська</a></div></details>
 <script>
 (()=>{
