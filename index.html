@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="sk">
-<head><meta charset="UTF-8">
+<head><meta charset="UTF-8"><script>try{const lang=localStorage.getItem("sbnEventsLang");if(["en","uk","ru"].includes(lang)&&!new URLSearchParams(location.search).has("lang"))location.replace(lang+".html"+location.search+location.hash)}catch{}</script>
 <link rel="canonical" href="https://martinamundova36-ux.github.io/sbn-events/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sk_SK">
@@ -269,12 +269,12 @@ html:has(#quote[open]){overflow:hidden}
   });
 })();
 </script>
-</head>
+<link rel="alternate" hreflang="en" href="https://martinamundova36-ux.github.io/sbn-events/en.html"><link rel="alternate" hreflang="ru" href="https://martinamundova36-ux.github.io/sbn-events/ru.html"><link rel="alternate" hreflang="uk" href="https://martinamundova36-ux.github.io/sbn-events/uk.html"><link rel="alternate" hreflang="sk" href="https://martinamundova36-ux.github.io/sbn-events/"><style>.navright{gap:8px;flex-shrink:0}.nav{gap:12px}.nav .links{gap:13px}.nav .links a{letter-spacing:.04em}.event h3,.package-actions>*{overflow-wrap:anywhere}@media(min-width:981px) and (max-width:1300px){.top .navcta{display:none}}@media(max-width:700px){.top .navcta{display:none}.top .brandtext{font-size:12px;letter-spacing:.07em}.top .brandtext small{white-space:normal;font-size:9px;letter-spacing:.03em}.top .brand{gap:6px;min-width:0}.top .nav{gap:6px}.navright{gap:5px}.top .seal{width:40px;height:40px}.hero h1{overflow-wrap:anywhere}.present-controls{flex-wrap:wrap}}</style></head>
 <body>
 <header class="top"><div class="wrap nav">
 <a href="#domov" class="brand" aria-label="SBN – Prenájom priestorov &amp; Eventy – domov"><img class="seal" src="sbn-logo.png" alt="SBN" width="60" height="60"><span class="brandtext">PRENÁJOM<small>PRIESTOROV &amp; EVENTY</small></span></a>
 <nav class="links" id="nav" aria-label="Hlavná navigácia"><a href="#domov">Domov</a><a href="#eventy">Eventové balíky</a><a href="#priestory">Priestory</a><a href="#organizacia">Organizácia</a><a href="#blogy">Blogy</a><a href="#kontakt">Kontakt</a></nav>
-<div class="navright"><a href="#kontakt" class="btn gold navcta">Naplánovať event</a><button type="button" class="menu" id="menu" aria-label="Otvoriť menu" aria-expanded="false" aria-controls="nav">☰</button></div>
+<div class="navright"><select id="sbnLanguage" aria-label="Jazyk" style="border:1px solid #b39a69;border-radius:6px;background:#fff;color:#161510;font:bold 14px system-ui;height:40px;width:62px;padding:4px;cursor:pointer"><option aria-label="Slovenčina" lang="sk" value="sk" selected>SK</option><option aria-label="English" lang="en" value="en" >EN</option><option aria-label="Русский" lang="ru" value="ru" >RU</option><option aria-label="Українська" lang="uk" value="uk" >UA</option></select><script>(()=>{const sel=document.getElementById("sbnLanguage");const lang=document.documentElement.lang;try{localStorage.setItem("sbnEventsLang",lang)}catch{}sel.onchange=()=>{const l=sel.value;const url=new URL(l==="sk"?"./":l+".html",location.href);url.search=location.search;url.searchParams.set("lang",l);url.hash=location.hash;location.assign(url.href)};window.addEventListener("pageshow",()=>sel.value=lang)})();</script><a href="#kontakt" class="btn gold navcta">Naplánovať event</a><button type="button" class="menu" id="menu" aria-label="Otvoriť menu" aria-expanded="false" aria-controls="nav">☰</button></div>
 </div></header>
 <main id="domov">
 <section class="hero" aria-label="SBN – Prenájom priestorov &amp; Eventy">
